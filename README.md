@@ -64,7 +64,7 @@ cd ..
 
 ```yaml
 data_loader:
-  datapath: "/path_to/GeneExpression-Meth-DNASeq/dataset/dataset_three_tissues_v1.h5"
+  datapath: "/path_to/GeneExpression-Meth-DNASeq/dataset/dataset_three_tissues_v1_1.h5"
   fasta_file: "/path_to/GeneExpression-Meth-DNASeq/sequences/Homo_sapiens.GRCh38.dna.primary_assembly.fa"
 ```
 
@@ -161,7 +161,7 @@ wandb.init(
 ```
 
 ### 3.9. 💡 Pro Tips
-- The data loader retrieves each sample's sequence online during runtime. To accelerate the training process by preloading the sequences into RAM at initialization, set the `"data_loader.load_in_RAM"` flag to `True`.
+- The data loader retrieves each gene's sequence online during runtime. To accelerate training by preloading the sequences into RAM at initialization, set the `"data_loader.load_in_RAM"` flag to `True`. This option is recommended during production runs, where faster training is preferable, but it can be disabled during debugging to reduce initialization time and memory usage.
 
 ## 4. 🚀 Main.py
 ### 4.1. Argument description

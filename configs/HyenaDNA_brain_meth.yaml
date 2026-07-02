@@ -1,0 +1,82 @@
+title: HyenaDNA
+project_dir: '/path_to/GeneExpression-Meth-DNASeq/results/'
+seed: 42
+
+wandb:
+  mode: online
+
+data_loader:
+  datapath: "/path_to/GeneExpression-Meth-DNASeq/dataset/dataset_three_tissues_v1_1.h5"
+  fasta_file: "/path_to/GeneExpression-Meth-DNASeq/sequences/Homo_sapiens.GRCh38.dna.primary_assembly.fa"
+  batch_size: 32
+  real_batch_size: 128
+  num_workers: 6
+  k1: 4096 #8192 #16384 
+  k2: 4096 #8192 #16384 
+  xpresso_split: False
+  preprocessing: 
+  augmentation:
+  load_in_RAM: True
+  label_column: 'brain_label'
+  meth_column: 'brain_methylation_features'
+  use_HyenaTokenizer: True
+  exclude_chrX_and_chrY: False
+
+model:
+  name: HyenaDNA
+  pretrained: True # False # True
+  kwargs:
+    seq_len: 8192 #16384 #32768 
+    d_model: 128
+    n_layer: 2
+    d_inner: 512
+    vocab_size: 12
+    resid_dropout: 0.0
+    embed_dropout: 0.1
+    fused_mlp: False
+    fused_dropout_add_ln: True
+    residual_in_fp32: True
+    pad_vocab_size_multiple: 8
+    return_hidden_state: True
+    use_head: True
+    n_classes: 1
+    halflife: False
+    features_meth: True
+    layer: 
+      _name_: hyena
+      emb_dim: 5
+      filter_order: 64
+      local_order: 3
+      l_max: 32770
+      modulate: True
+      w: 10
+      lr: 0.0006
+      wd: 0.0
+      lr_pos_emb: 0.0
+  device: cuda
+
+loss:
+  name: MSE
+
+scheduler:
+  batch_step: True
+  name: OneCycleLR
+  milestones: [30]
+  gamma: 0.2
+  pct_start: 0.1
+  steps_per_epoch: 1
+
+optimizer:
+  learning_rate: 0.00005
+  name: AdamW
+  weight_decay: 0.01 # 0 # 0.00005
+  momentum: None
+
+trainer:
+  reload: True
+  checkpoint: '/path_to/GeneExpression-Meth-DNASeq/pretrained/hyenadna-tiny-16k-seqlen-d128/weights.ckpt'
+  do_train: True
+  do_test: False
+  do_inference: False
+  epochs: 150
+  patience: 30

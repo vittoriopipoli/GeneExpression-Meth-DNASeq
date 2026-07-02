@@ -1,0 +1,66 @@
+title: CoTraGE
+project_dir: '/path_to/GeneExpression-Meth-DNASeq/results/'
+seed: 42
+
+wandb:
+  mode: online
+
+data_loader:
+  datapath: "/path_to/GeneExpression-Meth-DNASeq/dataset/dataset_three_tissues_v1_1.h5"
+  fasta_file: "/path_to/GeneExpression-Meth-DNASeq/sequences/Homo_sapiens.GRCh38.dna.primary_assembly.fa"
+  batch_size: 128
+  real_batch_size: 128
+  num_workers: 6
+  k1: 4096 #8192 #16384 
+  k2: 4096 #8192 #16384 
+  xpresso_split: False
+  preprocessing: 
+  augmentation:
+  load_in_RAM: True
+  label_column: 'breast_label'
+  meth_column: 'breast_methylation_features'
+  use_HyenaTokenizer: False
+  exclude_chrX_and_chrY: False
+
+model:
+  name: CoTraGE
+  pretrained: False # False # True
+  kwargs:
+    seq_len: 8192 #16384 #32768 
+    vocab_size: 5
+    d_model: 128
+    max_pool: 128
+    num_heads: 4
+    expand_dim: 4
+    t_encoder_layers: 1
+    mlp_neurons: 256
+    output_neurons: 1
+    halflife: False
+    features_meth: False
+  device: cuda
+
+loss:
+  name: MSE
+
+scheduler:
+  batch_step: True
+  name: OneCycleLR
+  milestones: [30]
+  gamma: 0.2
+  pct_start: 0.1
+  steps_per_epoch: 1
+
+optimizer:
+  learning_rate: 0.00005
+  name: AdamW
+  weight_decay: 0.01 # 0 # 0.00005
+  momentum: None
+
+trainer:
+  reload: False
+  checkpoint: ''
+  do_train: True
+  do_test: False
+  do_inference: False
+  epochs: 150
+  patience: 30
